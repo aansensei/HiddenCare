@@ -17,7 +17,7 @@ def get_base64_image(filename: str, mime: str = "image/png") -> str:
     return ""
 
 
-LOGO_URI = get_base64_image("favicon-96x96.png", "image/png")
+LOGO_URI = get_base64_image("brand/hiddencare-lockup.svg", "image/svg+xml")
 AVATAR_URI = get_base64_image("avatar.jpg", "image/jpeg")
 POSTER_URI = get_base64_image("poster.png", "image/png")
 POSTER_PDF_URI = get_base64_image("poster.pdf", "application/pdf")
@@ -25,7 +25,7 @@ POSTER_PDF_URI = get_base64_image("poster.pdf", "application/pdf")
 
 def render_masthead_html() -> str:
     logo_img = (
-        f'<img src="{LOGO_URI}" alt="AanSensei Logo" class="hc-brand-logo" width="28" height="28" />'
+        f'<img src="{LOGO_URI}" alt="HiddenCare, Algorithmic Epidemiology Lab" class="hc-brand-logo" width="248" height="56" draggable="false" />'
         if LOGO_URI
         else ""
     )
@@ -33,11 +33,8 @@ def render_masthead_html() -> str:
 <header class="hc-header" id="hc-top-header">
   <div class="hc-header-meta">
     {logo_img}
-    <span class="hc-brand">HIDDENCARE</span>
     <span class="hc-meta-bullet">&#8226;</span>
     <span class="hc-meta-tag">CDC NHANES Data</span>
-    <span class="hc-meta-bullet">&#8226;</span>
-    <span class="hc-meta-tag">Algorithmic Epidemiology Lab</span>
   </div>
   <h1 class="hc-header-title">
     HiddenCare compares two ways of choosing who gets screened for diabetes when a clinic cannot test everyone.
