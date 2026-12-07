@@ -340,27 +340,28 @@ body::-webkit-scrollbar-corner,
 }
 
 .hc-bento-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 26px 28px;
-  box-shadow: var(--shadow-card);
+  position: relative;
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--border);
+  padding: 22px 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: all 0.25s var(--ease-spring);
 }
 
-.hc-bento-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-hover);
+.hc-bento-card.hc-bento-card,
+.hc-plain-summary-card.hc-plain-summary-card {
+  padding-inline: 0 !important;
 }
 
-.hc-bento-card--featured {
-  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
-  border-color: rgba(2, 132, 199, 0.3);
-  box-shadow: 0 1px 3px rgba(2, 132, 199, 0.06), 0 8px 24px -4px rgba(2, 132, 199, 0.06);
+.hc-bento-card--featured::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 64px;
+  height: 3px;
+  background: var(--accent);
 }
 
 .hc-findings-grid {
@@ -881,13 +882,11 @@ body::-webkit-scrollbar-corner,
    DISCLAIMER CALLOUT (Institutional Notice at bottom of About page)
    ========================================================================== */
 .disclaimer-callout {
+  position: relative;
   margin-top: 48px !important;
-  padding: 26px 30px !important;
-  background-color: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-left: 4px solid var(--accent) !important;
-  border-radius: var(--radius-md) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+  padding: 24px 0 !important;
+  border-top: 1px solid var(--text) !important;
+  border-bottom: 1px solid var(--border) !important;
 }
 
 .disclaimer-badge {
@@ -1446,13 +1445,11 @@ body > footer:not(.site-footer) {
    PLAIN-LANGUAGE EXECUTIVE SUMMARY CARD (Accessible for Non-Tech Readers)
    ========================================================================== */
 .hc-plain-summary-card {
-  background-color: #ffffff !important;
-  border: 1px solid var(--border) !important;
-  border-left: 4px solid var(--accent) !important;
-  border-radius: var(--radius-md) !important;
-  padding: 24px 28px !important;
-  margin: 0 0 24px 0 !important;
-  box-shadow: var(--shadow-sm) !important;
+  position: relative;
+  border-top: 1px solid var(--text) !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding: 24px 0 !important;
+  margin: 0 0 28px 0 !important;
   box-sizing: border-box !important;
   max-width: 100% !important;
 }
@@ -1491,10 +1488,8 @@ body > footer:not(.site-footer) {
 }
 
 .hc-plain-col {
-  padding: 12px 14px !important;
-  background-color: var(--bg) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: var(--radius-sm) !important;
+  border-top: 1px solid var(--border) !important;
+  padding: 14px 0 0 !important;
 }
 
 .hc-plain-step {
@@ -1890,11 +1885,23 @@ table, tr, td, th,
 }
 
 .hc-header-problem {
-  background: #f8fafc;
-  border-left: 3px solid var(--accent);
-  padding: 12px 16px;
-  border-radius: var(--radius-sm);
-  margin: 0 0 16px 0;
+  position: relative;
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 0;
+  margin: 0 0 20px 0;
+}
+
+.hc-header-problem::before,
+.hc-plain-summary-card::before,
+.disclaimer-callout::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 32px;
+  height: 3px;
+  background: var(--accent);
 }
 
 .hc-header-problem p {
@@ -1905,12 +1912,9 @@ table, tr, td, th,
 }
 
 .hc-what-i-built {
-  background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0 20px;
   margin: 0 0 18px 0;
-  box-shadow: var(--shadow-sm);
 }
 
 .hc-wib-header {
@@ -1926,13 +1930,27 @@ table, tr, td, th,
 .hc-wib-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px 20px;
+  gap: 16px 28px;
+  counter-reset: wib;
 }
 
 .hc-wib-item {
   font-size: 0.90rem;
   line-height: 1.55;
   color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  counter-increment: wib;
+}
+
+.hc-wib-item::before {
+  content: counter(wib, decimal-leading-zero);
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--accent);
 }
 
 .hc-wib-item strong {
