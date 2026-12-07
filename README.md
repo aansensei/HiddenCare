@@ -38,6 +38,8 @@ Population screening triage algorithms frequently train on self-reported clinica
 
 ## Study Design & Temporal Protocol
 
+![Two logistic regression models, one trained on diagnosis labels and one on diagnosis or HbA1c, each pick 939 of 4,698 undiagnosed adults to test. The two queues share 878 people and differ by 61.](assets/diagrams/study-design.svg)
+
 * **Temporal Cohort Split:**
   * **Development Cohort (Pre-Pandemic, 2017 to March 2020):** $N = 7,761$ adults. Used exclusively for feature standardization, missingness median imputation, and hyperparameter cross-validation.
   * **Holdout Evaluation Cohort (Post-Pandemic, August 2021 to August 2023):** $N = 4,698$ adults who reported *no prior clinical diagnosis of diabetes*. Contains $N = 116$ latent diabetes cases identified via laboratory venous HbA1c (&ge; 6.5%).

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 912 448" width="912" height="448" role="img" aria-labelledby="t d">
+<title id="t">Study design</title>
+<desc id="d">Two logistic regression models are trained on adults from 2017 to March 2020, one on diagnosis labels and one on diagnosis or HbA1c. Each ranks 4,698 undiagnosed adults from 2021 to 2023 and the top 939 are offered a test. The two queues share 878 people and differ by 61.</desc>
+<style>
+    :root { --paper:#ffffff; --box:#ffffff; --ink:#062033; --muted:#3f5b6e; --line:#7d93a3; --hair:#dbe7ef; --soft:#f3f8fb; --accent:#0f5d57; --tint:rgba(15,93,87,0.08); }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper:#0b0f14; --box:#111822; --ink:#f8fafc; --muted:#a6b4c6; --line:#64748b; --hair:#1e293b; --soft:#0f1620; --accent:#34d399; --tint:rgba(52,211,153,0.12); }
+    }
+    text { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink); }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
+    .eyebrow { font-size: 11px; letter-spacing: 0.14em; fill: var(--muted); }
+    .title { font-size: 20px; font-weight: 600; }
+    .name { font-size: 15px; font-weight: 600; }
+    .sub { font-size: 11px; fill: var(--muted); }
+    .tag { font-size: 9px; letter-spacing: 0.1em; fill: var(--muted); }
+    .label { font-size: 9px; letter-spacing: 0.1em; fill: var(--muted); }
+    .box { fill: var(--box); stroke: var(--line); stroke-width: 1; }
+    .store { fill: var(--soft); stroke: var(--line); stroke-width: 1; }
+    .focal { fill: var(--tint); stroke: var(--accent); stroke-width: 1.5; }
+    .focal-text { fill: var(--accent); }
+    .tagbox { fill: none; stroke: var(--hair); stroke-width: 1; }
+    .wire { fill: none; stroke: var(--line); stroke-width: 1.25; }
+    .wire-optional { fill: none; stroke: var(--line); stroke-width: 1.25; stroke-dasharray: 5 4; }
+    .head { fill: var(--line); }
+    .rule { stroke: var(--hair); stroke-width: 1; }
+</style>
+<rect width="912" height="448" fill="var(--paper)"/>
+<path d="M200 180 L216 180 Q224 180 224 172 L224 152 Q224 144 232 144 L242 144" class="wire"/>
+<polygon points="248,144 241,140 241,148" class="head"/>
+<path d="M200 220 L216 220 Q224 220 224 228 L224 280 Q224 288 232 288 L242 288" class="wire"/>
+<polygon points="248,288 241,284 241,292" class="head"/>
+<path d="M424 144 L440 144 Q448 144 448 152 L448 172 Q448 180 456 180 L466 180" class="wire"/>
+<polygon points="472,180 465,176 465,184" class="head"/>
+<path d="M424 288 L440 288 Q448 288 448 280 L448 228 Q448 220 456 220 L466 220" class="wire"/>
+<polygon points="472,220 465,216 465,224" class="head"/>
+<path d="M560 292 L560 262" class="wire"/>
+<polygon points="560,256 564,263 556,263" class="head"/>
+<path d="M648 200 L690 200" class="wire"/>
+<polygon points="696,200 689,196 689,204" class="head"/>
+<text x="24" y="32" class="mono eyebrow" text-anchor="start">STUDY DESIGN</text>
+<text x="24" y="58" class="title" text-anchor="start">Two labels, one test budget</text>
+<rect x="24" y="144" width="176" height="112" rx="6" fill="var(--paper)"/>
+<rect x="24" y="144" width="176" height="112" rx="6" class="box"/>
+<rect x="36" y="154" width="44" height="14" rx="2" class="tagbox"/>
+<text x="42" y="164" class="mono tag" text-anchor="start">TRAIN</text>
+<text x="36" y="188" class="name" text-anchor="start">7,761 adults</text>
+<text x="36" y="206" class="mono sub" text-anchor="start">NHANES 2017 to</text>
+<text x="36" y="221" class="mono sub" text-anchor="start">March 2020</text>
+<text x="36" y="236" class="mono sub" text-anchor="start">age, sex, BMI, waist</text>
+<rect x="248" y="88" width="176" height="112" rx="6" fill="var(--paper)"/>
+<rect x="248" y="88" width="176" height="112" rx="6" class="box"/>
+<rect x="260" y="98" width="57" height="14" rx="2" class="tagbox"/>
+<text x="266" y="108" class="mono tag" text-anchor="start">LABEL A</text>
+<text x="260" y="132" class="name" text-anchor="start">Model A</text>
+<text x="260" y="150" class="mono sub" text-anchor="start">logistic regression</text>
+<text x="260" y="165" class="mono sub" text-anchor="start">self reported</text>
+<text x="260" y="180" class="mono sub" text-anchor="start">diagnosis</text>
+<rect x="248" y="232" width="176" height="112" rx="6" fill="var(--paper)"/>
+<rect x="248" y="232" width="176" height="112" rx="6" class="box"/>
+<rect x="260" y="242" width="57" height="14" rx="2" class="tagbox"/>
+<text x="266" y="252" class="mono tag" text-anchor="start">LABEL B</text>
+<text x="260" y="276" class="name" text-anchor="start">Model B</text>
+<text x="260" y="294" class="mono sub" text-anchor="start">logistic regression</text>
+<text x="260" y="309" class="mono sub" text-anchor="start">diagnosis or</text>
+<text x="260" y="324" class="mono sub" text-anchor="start">HbA1c 6.5% and up</text>
+<rect x="472" y="144" width="176" height="112" rx="6" fill="var(--paper)"/>
+<rect x="472" y="144" width="176" height="112" rx="6" class="box"/>
+<rect x="484" y="154" width="82" height="14" rx="2" class="tagbox"/>
+<text x="490" y="164" class="mono tag" text-anchor="start">SAME BUDGET</text>
+<text x="484" y="188" class="name" text-anchor="start">Top 20%</text>
+<text x="484" y="206" class="mono sub" text-anchor="start">each model picks</text>
+<text x="484" y="221" class="mono sub" text-anchor="start">939 people to test</text>
+<rect x="472" y="292" width="176" height="96" rx="6" fill="var(--paper)"/>
+<rect x="472" y="292" width="176" height="96" rx="6" class="store"/>
+<rect x="484" y="302" width="63" height="14" rx="2" class="tagbox"/>
+<text x="490" y="312" class="mono tag" text-anchor="start">EVALUATE</text>
+<text x="484" y="336" class="name" text-anchor="start">4,698 adults</text>
+<text x="484" y="354" class="mono sub" text-anchor="start">2021 to 2023, no diagnosis</text>
+<text x="484" y="369" class="mono sub" text-anchor="start">116 with high HbA1c</text>
+<rect x="696" y="144" width="192" height="112" rx="6" fill="var(--paper)"/>
+<rect x="696" y="144" width="192" height="112" rx="6" class="focal"/>
+<rect x="708" y="154" width="50" height="14" rx="2" class="tagbox"/>
+<text x="714" y="164" class="mono tag focal-text" text-anchor="start">RESULT</text>
+<text x="708" y="188" class="name" text-anchor="start">61 people swap</text>
+<text x="708" y="206" class="mono sub" text-anchor="start">878 in both queues</text>
+<text x="708" y="221" class="mono sub" text-anchor="start">B only: 3 cases found</text>
+<text x="708" y="236" class="mono sub" text-anchor="start">A only: 1 case found</text>
+<line x1="24" y1="406" x2="888" y2="406" class="rule"/>
+<rect x="24" y="418" width="20" height="12" rx="2" class="box"/>
+<text x="52" y="428" class="mono sub" text-anchor="start">step</text>
+<rect x="106.8" y="418" width="20" height="12" rx="2" class="store"/>
+<text x="134.8" y="428" class="mono sub" text-anchor="start">held out data</text>
+<rect x="249.90000000000003" y="418" width="20" height="12" rx="2" class="focal"/>
+<text x="277.90000000000003" y="428" class="mono sub" text-anchor="start">where the models differ</text>
+</svg>
