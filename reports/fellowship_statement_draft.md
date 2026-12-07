@@ -40,12 +40,12 @@ Across 4,698 undiagnosed participants in the 2021 to 2023 holdout cohort (repres
 
 ## 4. Multi-Architecture Algorithmic Robustness
 
-To verify that the health equity dividend is not an artifact of LightGBM hyperparameter choices, I replicated the entire triage pipeline across alternative architectures:
+To check whether the result depends on the primary logistic regression, I replicated the triage with two tree ensembles:
 
-* **Random Forest Classifier (150 trees, max depth 6):** Model B captures 61 latent cases, swapping 77 patients at the margin and boosting uninsured sensitivity by +15.38%.
-* **HistGradientBoosting Classifier:** Model B identifies 59 latent cases, swapping 132 individuals at the margin and maintaining consistent positive net benefit.
+* **Random Forest Classifier (150 trees, max depth 6):** Model B captures 61 latent cases against 60 for Model A, swapping 77 people at the margin, and uninsured sensitivity rises by 15.38 points (2 of 13 cases).
+* **HistGradientBoosting Classifier:** Model B identifies 59 latent cases, the same as Model A, swapping 132 individuals at the margin with no net gain.
 
-This confirms that decoupling disease detection from healthcare access is an intrinsic property of objective biological ground truth rather than algorithm choice.
+The question is therefore not settled: the gain is small, rests on very few cases and disappears under gradient boosting.
 
 ---
 

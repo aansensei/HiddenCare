@@ -6,7 +6,7 @@ This directory houses the figures, summary tables, and trained model artifacts g
 
 * **`figures/`:** Publication-grade visualizations and clinical charts.
 * **`tables/`:** CSV tables summarizing sample attrition, screening metrics, complex survey variance, and subgroup equity audits.
-* **`models/`:** Serialized gradient-boosted model files (excluded from git via `.gitignore`).
+* **`models/`:** Serialized logistic regression pipelines (excluded from git via `.gitignore`).
 
 ## Deliverables Summary
 

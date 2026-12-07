@@ -16,7 +16,7 @@ Both models rely strictly on identical, non-invasive clinical predictors: Age, S
 | :--- | :--- | :--- |
 | `cohort.py` | CDC NHANES cohort extraction and filtering | Applies standardized inclusion and exclusion criteria across survey cycles |
 | `labels.py` | Screening target label definitions | Constructs Model A (proxy) and Model B (biomarker) supervision signals |
-| `models.py` | Model training and hyperparameter configuration | Trains LightGBM / Gradient Boosting classifiers on non-invasive features |
+| `models.py` | Model training and hyperparameter configuration | Tunes and fits L2 logistic regression on non-invasive features |
 | `metrics.py` | Clinical triage evaluation engine | Computes sensitivity, specificity, NNS, equity ratios, and decision curves |
 | `plots.py` | Analytical figure generation | Produces publication-grade charts for research documentation |
 | `lakehouse.py` | Embedded DuckDB data lakehouse | Ingests raw SAS transport files (.XPT) and exports columnar Parquet datasets |
@@ -39,7 +39,7 @@ Both models rely strictly on identical, non-invasive clinical predictors: Age, S
 * **Significance:** Illustrates how proxy administrative labels conflate healthcare access with biological disease.
 
 ### `models.py` (Non-Invasive Screening Classifiers)
-* **What it does:** Configures, tunes, and trains gradient-boosted decision trees predicting screening priority.
+* **What it does:** Configures, tunes and fits L2 regularized logistic regression predicting screening priority.
 * **Feature constraints:** Strictly limited to non-invasive clinical predictors (Age, Sex, BMI, Waist Circumference, PIR). All lab tests and healthcare utilization markers are barred from features.
 * **Output:** Produces calibrated risk probability scores used to rank patients for testing priority.
 
@@ -67,7 +67,7 @@ Both models rely strictly on identical, non-invasive clinical predictors: Age, S
 
 ### `robustness.py` (Multi-Architecture Validation)
 * **What it does:** Evaluates whether findings depend on a specific machine learning model by replicating the triage with Random Forest and HistGradientBoosting.
-* **Findings:** Under Random Forest, Model B detects 61 latent cases and boosts uninsured sensitivity from 30.77% to 46.15% (+15.38% equity dividend), proving proxy bias mitigation is algorithm-agnostic.
+* **Findings:** The result depends on the model. At 20% capacity, Model B finds 61 cases against 60 for Model A with Random Forest (uninsured sensitivity 46.15% against 30.77%, on 13 uninsured cases) and 59 against 59 with HistGradientBoosting. This does not show that the effect holds for every algorithm.
 
 ### `orchestration/pipeline.py` (Asset-Based Lineage DAG)
 * **What it does:** Organizes data workflows into software-defined data assets with explicit dependencies, executing end-to-end lineage (raw files -> DuckDB lakehouse -> Pandera contracts -> survey stats -> robustness checks) topologically in 5.52 seconds.

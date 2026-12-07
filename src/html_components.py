@@ -54,7 +54,7 @@ def render_masthead_html() -> str:
         <strong>Data Engineering:</strong> Curated and validated N = 12,459 adult records from CDC NHANES (2017 to 2023) with complex survey weights and missingness audits.
       </div>
       <div class="hc-wib-item">
-        <strong>Model Comparison:</strong> Trained gradient-boosted models comparing administrative diagnosis labels (Model A) against biomarker-augmented labels (Model B: HbA1c &ge; 6.5%).
+        <strong>Model Comparison:</strong> Trained L2 regularized logistic regression models comparing administrative diagnosis labels (Model A) against biomarker-augmented labels (Model B: HbA1c &ge; 6.5%), with random forest and gradient boosting as a robustness check.
       </div>
       <div class="hc-wib-item">
         <strong>Screening Simulator:</strong> Built an interactive triage engine simulating 5% to 50% capacity constraints with dynamic queue thresholds.
@@ -969,7 +969,7 @@ def render_about_page_html() -> str:
         Nonlinear Model Robustness (Random Forest & Gradient Boosting)
       </h4>
       <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0 0 12px 0; line-height: 1.5;">
-        To ensure the 61-patient proof is not an artifact of linear models, we retrained on ensemble decision trees. Across architectures, Model B consistently preserves higher sensitivity and boosts uninsured detection:
+        To see whether the result depends on the linear model, we retrained with tree ensembles. The gain is small and does not hold everywhere: Model B finds 2 more cases with logistic regression, 1 more with random forest and none with gradient boosting, and the uninsured group holds only 13 cases:
       </p>
       <div style="overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: var(--radius-sm);">
         <table style="width: 100%; border-collapse: collapse; font-size: 0.86rem; text-align: left;">
