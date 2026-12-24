@@ -40,7 +40,7 @@ Many screening models learn from past diagnoses. A person who is sick but rarely
 
 ![Two logistic regression models, one trained on diagnosis labels and one on diagnosis or HbA1c, each pick 939 of 4,698 undiagnosed adults to test. The two queues share 878 people and differ by 61.](assets/diagrams/study-design.svg)
 
-| | |
+| Part | Details |
 | :--- | :--- |
 | **Training data** | 7,761 adults, 2017 to March 2020. All scaling, imputation and tuning use only this group. |
 | **Test data** | 4,698 adults, August 2021 to August 2023, who reported no diabetes diagnosis. Lab results show 116 of them with HbA1c &ge; 6.5%. |
@@ -72,14 +72,9 @@ Each model ranks the same 4,698 adults, and the top 939 are offered a test.
 * **Survey design:** standard errors use the CDC phlebotomy weights (`WTPH2YR`) and Taylor Series Linearization ($df = 15$), which account for the clustered sampling of the survey (masked PSUs and strata).
 * **Paired comparison:** both models score the same 116 cases. They agree on 112 and differ on 4, so their errors move together. This strong positive covariance reduces the variance of the difference by over 65%:
 
-```math
-\text{Var}(\Delta) = \text{Var}(\text{Sens}_B) + \text{Var}(\text{Sens}_A) - 2\,\text{Cov}(\text{Sens}_A, \text{Sens}_B)
-```
+$$\text{Var}(\Delta) = \text{Var}(\text{Sens}_B) + \text{Var}(\text{Sens}_A) - 2\text{Cov}(\text{Sens}_A, \text{Sens}_B)$$
 
-```math
-\text{SE}_{\text{independent}} = 5.23\text{ pp} \quad\longrightarrow\quad \text{SE}_{\text{paired}} = 1.95\text{ pp}
-```
-
+* **Standard error of the difference:** 5.23 pp if the models are treated as independent, 1.95 pp when paired.
 * **Paired 95% interval:** -1.77 pp to +6.53 pp ($df = 15$). It includes zero.
 
 </details>
