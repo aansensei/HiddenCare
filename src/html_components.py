@@ -362,7 +362,7 @@ def render_economic_ledger_html(
     <tbody>
       <tr>
         <td><b>Random Outreach</b></td>
-        <td class="num">{econ['cost_per_case_rand']:.1f}</td>
+        <td class="num">{evaluate_budget_capacity(capacity_pct)['found_rand']:.1f}</td>
         <td class="num">${econ['total_cost']:,.0f}</td>
         <td class="num">${econ['cost_per_case_rand']:,.0f}</td>
         <td class="num">${econ['nmb_rand']:,.0f}</td>
@@ -681,9 +681,9 @@ def render_about_page_html() -> str:
         </p>
       </div>
       <div class="about-summary-col">
-        <div class="about-col-label">03 / The Health Equity Dividend</div>
+        <div class="about-col-label">03 / Health Equity and Cost</div>
         <p class="about-col-text">
-          Biomarker-augmented triage eliminates an 8.6% sensitivity deficit suffered by uninsured Americans under traditional models, yielding +$25,500 net economic benefit per 10,000 screened individuals.
+          The insurance gap remains. At the 20% budget, sensitivity is 50.0% for insured and 15.4% for uninsured adults under Model A, and 51.0% and 23.1% under Model B, with only 13 uninsured cases. Model B comes out +$36,186 per 10,000 undiagnosed adults ahead of Model A. This rests on only 2 extra cases, and the 95% interval for the difference in sensitivity includes zero, so it is not a proven gain.
         </p>
       </div>
     </div>
