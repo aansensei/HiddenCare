@@ -59,7 +59,7 @@ Each model ranks the same 4,698 adults, and the top 939 are offered a test.
 
 | Screening model | Cases found | Sensitivity | Survey-weighted sensitivity (95% CI) | Survey-weighted PPV (95% CI) | Tests per case (NNS) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Random allocation** | 23.2 / 116 | 20.00% | 20.00% | 2.47% | 40.5 |
+| **Random allocation** | 23.2 / 116 | 20.00% | 20.00% | 2.05% | 40.5 |
 | **Model A** (diagnosis) | 53 / 116 | 45.69% | 40.08% [28.9%, 51.2%] | 5.79% [3.6%, 8.0%] | 17.7 |
 | **Model B** (diagnosis or HbA1c) | 55 / 116 | 47.41% | 42.47% [28.4%, 56.5%] | 6.02% [3.4%, 8.6%] | 17.1 |
 | **Difference** | **+2 cases** | **+1.72 pp** | **+2.38 pp** [paired CI: -1.77, +6.53] | **+0.22 pp** | **-0.6 tests** |
@@ -70,11 +70,11 @@ Each model ranks the same 4,698 adults, and the top 939 are offered a test.
 <br>
 
 * **Survey design:** standard errors use the CDC phlebotomy weights (`WTPH2YR`) and Taylor Series Linearization ($df = 15$), which account for the clustered sampling of the survey (masked PSUs and strata).
-* **Paired comparison:** both models score the same 116 cases. They agree on 112 and differ on 4, so their errors move together. This strong positive covariance reduces the variance of the difference by over 65%:
+* **Paired comparison:** both models score the same 116 cases. They agree on 112 and differ on 4, so their errors move together. This strong positive covariance cuts the variance of the difference by about 95%:
 
 $$\text{Var}(\Delta) = \text{Var}(\text{Sens}_B) + \text{Var}(\text{Sens}_A) - 2\text{Cov}(\text{Sens}_A, \text{Sens}_B)$$
 
-* **Standard error of the difference:** 5.23 pp if the models are treated as independent, 1.95 pp when paired.
+* **Standard error of the difference:** 8.41 pp if the models are treated as independent, 1.95 pp when paired.
 * **Paired 95% interval:** -1.77 pp to +6.53 pp ($df = 15$). It includes zero.
 
 </details>
@@ -119,12 +119,12 @@ The same test with two tree-based models, at the same 20% budget:
 | **Random forest** | 60 / 116 (51.7%) | 61 / 116 (52.6%) | **+1 case** | 77 |
 | **HistGradientBoosting** | 59 / 116 (50.9%) | 59 / 116 (50.9%) | **0** | 132 |
 
-The tree models find more cases overall (+6 to +7), but logistic regression stays the primary model because its risk score is easy to read and check, and it follows the approach of the American Diabetes Association (ADA) Prediabetes Risk Test.
+Compared with logistic regression, random forest finds 7 more cases for Model A and 6 more for Model B. HistGradientBoosting finds 6 more for Model A and 4 more for Model B. Logistic regression stays the primary model because its risk score is easy to read and check, and it follows the approach of the American Diabetes Association (ADA) Prediabetes Risk Test.
 
 ## Health economics
 
-* **Net Monetary Benefit (NMB):** with a test cost of \$25 and a value of \$8,500 for each avoided complication, Model B delivers a net surplus of **+\$25,500 per 10,000 screened individuals** compared to Model A.
-* **Decision Curve Analysis (DCA):** Model B achieves positive net clinical benefit across decision thresholds from 0.02 to 0.15, above both the test everyone and test no one baselines.
+* **Net Monetary Benefit (NMB):** at the 20% budget, with a test cost of \$25 and a value of \$8,500 for each case found early, Model B comes out **+\$36,186 per 10,000 undiagnosed adults** ahead of Model A. Both models use the same number of tests, so this figure rests on only 2 extra cases. The 95% interval for the difference in sensitivity includes zero, so it is not a proven gain.
+* **Decision Curve Analysis (DCA):** the curve does not favor Model B. Its net benefit is positive only up to a risk threshold of about 0.025, and above that testing no one is better. Model B is also below Model A at every threshold from 0.02 to 0.15.
 
 ## Research poster
 
