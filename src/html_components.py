@@ -389,7 +389,7 @@ def render_economic_ledger_html(
       Zero Marginal Cost Policy Improvement
     </div>
     <div class="hc-callout-body">
-      Because both models use the exact same testing quota ({econ['k_screened']:,} tests; $\\Delta\\text{{Cost}} = \\$0$), shifting from Label A to Label B yields an 
+      Because both models use the exact same testing quota ({econ['k_screened']:,} tests; &Delta;Cost = $0), shifting from Label A to Label B yields an 
       <b>Incremental Net Benefit of +${econ['incremental_nmb']:,.0f}</b> on this holdout cohort (or <b>+${econ['nmb_gain_10k']:,.0f} per 10,000 undiagnosed adults</b>) by identifying {econ['incremental_cases']} additional cases at zero additional laboratory expenditure.
     </div>
   </div>

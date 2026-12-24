@@ -25,16 +25,31 @@ CLINICAL_PLOTLY_LAYOUT = dict(
         tickfont=dict(family="Inter, sans-serif", size=11, color="#475569"),
     ),
     legend=dict(
+        # Anchored to the bottom edge of the chart so it never meets the axis title.
         orientation="h",
-        yanchor="top",
-        y=-0.28,
+        yref="container",
+        yanchor="bottom",
+        y=0.02,
+        xref="container",
         xanchor="center",
         x=0.5,
+        # A fixed entry width keeps names whole when the web font loads after the first draw.
+        entrywidth=205,
         bgcolor="rgba(255,255,255,0.95)",
         bordercolor="#e2e8f0",
         borderwidth=1,
     ),
 )
+
+
+# Mark the selected budget with a dotted line and a label above the plot, clear of the curves.
+def add_budget_marker(fig: go.Figure, capacity_pct: int, label: str) -> None:
+    fig.add_vline(x=capacity_pct, line_width=1.5, line_dash="dot", line_color="#0369a1")
+    # Near either end the label opens towards the middle so it stays inside the chart.
+    xanchor = "left" if capacity_pct < 20 else "right" if capacity_pct > 35 else "center"
+    fig.add_annotation(
+        x=capacity_pct, y=1, yref="paper", xanchor=xanchor, yanchor="bottom", text=label, showarrow=False
+    )
 
 
 # Build cumulative case capture (gain) chart across screening capacities.
@@ -79,20 +94,14 @@ def build_capacity_gain_chart(selected_capacity_pct: int = 20) -> go.Figure:
     )
 
     # Selected capacity indicator line
-    fig.add_vline(
-        x=selected_capacity_pct,
-        line_width=1.5,
-        line_dash="dot",
-        line_color="#0369a1",
-        annotation_text=f"Selected Budget: {selected_capacity_pct}%",
-        annotation_position="top left",
-    )
+    add_budget_marker(fig, selected_capacity_pct, f"Selected Budget: {selected_capacity_pct}%")
 
     fig.update_layout(**CLINICAL_PLOTLY_LAYOUT)
     fig.update_layout(
         title=dict(text="Screening Capacity vs Potential Cases<br><sup>Holdout Cohort N = 4,698</sup>", x=0.02, y=0.96),
-        xaxis_title="Screening Capacity (% of Undiagnosed Population)",
-        yaxis_title="Potential Undiagnosed Cases Detected (HbA1c >= 6.5%)",
+        xaxis_title="Screening Capacity<br>(% of Undiagnosed Population)",
+        xaxis_range=[3, 52],
+        yaxis_title="Potential Undiagnosed Cases<br>Detected (HbA1c >= 6.5%)",
         height=400,
     )
     return fig
@@ -134,20 +143,14 @@ def build_nns_chart(selected_capacity_pct: int = 20) -> go.Figure:
         )
     )
 
-    fig.add_vline(
-        x=selected_capacity_pct,
-        line_width=1.5,
-        line_dash="dot",
-        line_color="#0369a1",
-        annotation_text=f"Current: {selected_capacity_pct}%",
-        annotation_position="bottom right",
-    )
+    add_budget_marker(fig, selected_capacity_pct, f"Current: {selected_capacity_pct}%")
 
     fig.update_layout(**CLINICAL_PLOTLY_LAYOUT)
     fig.update_layout(
         title=dict(text="Number Needed to Screen (NNS)<br><sup>Per Potential Case Detected</sup>", x=0.02, y=0.96),
-        xaxis_title="Screening Capacity (% of Population)",
-        yaxis_title="Lab Tests Required per Case Found (Lower is Better)",
+        xaxis_title="Screening Capacity<br>(% of Population)",
+        xaxis_range=[3, 52],
+        yaxis_title="Lab Tests Required per Case<br>Found (Lower is Better)",
         height=400,
     )
     return fig
@@ -163,10 +166,10 @@ def build_margin_swap_comparison_chart() -> go.Figure:
     ]
     hit_rates = [1.64, 2.47, 4.92, 5.92]
     case_labels = [
-        "1 / 61 cases (1.64%)<br>Below random chance!",
-        "2.47% base prevalence",
-        "3 / 61 cases (4.92%)<br>3.0x Model A yield",
-        "52 / 878 cases (5.92%)",
+        "1 / 61 cases<br>(1.64%)<br>Below<br>random<br>chance!",
+        "2.47% base<br>prevalence",
+        "3 / 61 cases<br>(4.92%)<br>3.0x Model A<br>yield",
+        "52 / 878<br>cases<br>(5.92%)",
     ]
     colors = ["#94a3b8", "#cbd5e1", "#0284c7", "#0369a1"]
 
@@ -175,8 +178,7 @@ def build_margin_swap_comparison_chart() -> go.Figure:
             go.Bar(
                 x=categories,
                 y=hit_rates,
-                text=case_labels,
-                textposition="outside",
+                showlegend=False,
                 marker=dict(color=colors, line=dict(width=1, color="rgba(15, 23, 42, 0.15)")),
                 width=0.52,
             )
@@ -187,17 +189,32 @@ def build_margin_swap_comparison_chart() -> go.Figure:
     fig.update_layout(
         title=dict(text="The 61-Person Boundary Swap<br><sup>PPV Hit Rate by Queue Segment</sup>", x=0.02, y=0.96),
         yaxis_title="Positive Predictive Value / Hit Rate (%)",
-        yaxis_range=[0, 7.5],
-        height=400,
+        yaxis_range=[0, 8.5],
+        height=440,
         dragmode=False,
     )
-    fig.add_hline(
-        y=2.47,
-        line_dash="dot",
-        line_color="#64748b",
-        annotation_text="Holdout Base Prevalence (2.47%)",
-        annotation_position="top left",
+    fig.add_hline(y=2.47, line_dash="dot", line_color="#64748b")
+    # The line is named in the legend because the space beside it holds the bar labels.
+    fig.add_trace(
+        go.Scatter(
+            x=[None],
+            y=[None],
+            mode="lines",
+            name="Holdout Base Prevalence (2.47%)",
+            line=dict(color="#64748b", dash="dot", width=2),
+        )
     )
+    # Labels start above both the bar and the prevalence line.
+    for category, rate, label, shift in zip(categories, hit_rates, case_labels, [-3, 3, 0, 0]):
+        fig.add_annotation(
+            x=category,
+            y=max(rate, 2.47),
+            text=label,
+            xshift=shift,
+            yanchor="bottom",
+            showarrow=False,
+            font=dict(size=10),
+        )
     return fig
 
 
@@ -244,18 +261,15 @@ def build_joint_ranking_scatter() -> go.Figure:
         )
     )
 
-    # 3 Rescued True Positives
+    # 3 Rescued True Positives. The stars sit too close together for separate labels, so the legend names them.
     rescued_true = only_b_df[only_b_df["potential_case"] == 1]
     fig.add_trace(
         go.Scatter(
             x=rescued_true["rank_full"],
             y=rescued_true["rank_dx"],
-            mode="markers+text",
+            mode="markers",
             name="3 Rescued Cases (HbA1c >= 6.5%)",
             marker=dict(size=12, color="#0369a1", symbol="star", line=dict(color="#0f172a", width=1.5)),
-            text=["Rescued Case", "Rescued Case", "Rescued Case"],
-            textposition="top center",
-            textfont=dict(family="JetBrains Mono", size=10, color="#0369a1"),
         )
     )
 
@@ -274,7 +288,7 @@ def build_joint_ranking_scatter() -> go.Figure:
 
 # Build health equity sensitivity gap chart by insurance status.
 def build_equity_bar_chart() -> go.Figure:
-    groups = ["Insured (N = 4,268; 102 cases)", "Uninsured (N = 422; 13 cases)"]
+    groups = ["Insured<br>(N = 4,268;<br>102 cases)", "Uninsured<br>(N = 422;<br>13 cases)"]
     sens_a = [50.0, 15.4]
     sens_b = [51.0, 23.1]
 
@@ -287,7 +301,10 @@ def build_equity_bar_chart() -> go.Figure:
             orientation="h",
             marker=dict(color="#64748b"),
             text=["50.0% (51 cases)", "15.4% (2 cases)"],
-            textposition="inside",
+            textposition="auto",
+            textangle=0,
+            constraintext="none",
+            textfont=dict(size=11),
         )
     )
     fig.add_trace(
@@ -297,18 +314,21 @@ def build_equity_bar_chart() -> go.Figure:
             name="Model B (Combined Biomarker)",
             orientation="h",
             marker=dict(color="#0284c7"),
-            text=["51.0% (52 cases)", "23.1% (3 cases, +1 rescued)"],
-            textposition="inside",
+            text=["51.0% (52 cases)", "23.1% (3 cases,<br>+1 rescued)"],
+            textposition="auto",
+            textangle=0,
+            constraintext="none",
+            textfont=dict(size=11),
         )
     )
 
     fig.update_layout(**CLINICAL_PLOTLY_LAYOUT)
     fig.update_layout(
         title=dict(text="Disparity Audit by Health Insurance<br><sup>Screening Sensitivity Gap at 20% Budget</sup>", x=0.02, y=0.96),
-        xaxis_title="Sensitivity (% of Latent Cases Detected at 20% Budget)",
+        xaxis_title="Sensitivity (% of Latent Cases<br>Detected at 20% Budget)",
         xaxis_range=[0, 70],
         barmode="group",
-        height=340,
+        height=400,
         dragmode=False,
     )
     return fig
