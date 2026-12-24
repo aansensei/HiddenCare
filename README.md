@@ -11,136 +11,155 @@ license: mit
 short_description: Proxy outcome bias in screening triage (CDC NHANES)
 ---
 
-# HiddenCare: Algorithmic Triage & Health Equity Laboratory
+<div align="center">
+
+# HiddenCare
 
 **When Training Labels Change Who Gets Screened: Temporal Evaluation of Diagnosis-Based Versus Biomarker-Augmented Labels for Diabetes Screening in NHANES**
 
+[![Live Interactive Lab](https://img.shields.io/badge/Live%20Platform-aansensei.dev-teal)](https://aansensei.dev/hiddencare/)
+[![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Spaces-blue)](https://huggingface.co/spaces/aansensei/HiddenCare)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Hugging Face Space](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Spaces-blue)](https://huggingface.co/spaces/aansensei/HiddenCare)
-[![Live Interactive Lab](https://img.shields.io/badge/Live%20Platform-aansensei.dev-teal)](https://aansensei.dev/hiddencare/)
 
-**Author:** Cao Thien An Nguyen (Cao Thiên Ân Nguyễn &bull; aansensei)  
-**Affiliation:** University of Wisconsin, Madison (B.S. Economics & Data Science)  
-**Laboratory:** Population Health Sciences & Algorithmic Epidemiology  
-**Repository:** [https://github.com/aansensei/HiddenCare](https://github.com/aansensei/HiddenCare)  
-**Interactive Research Platform:** [https://aansensei.dev/hiddencare/](https://aansensei.dev/hiddencare/)  
+<a href="https://aansensei.dev/hiddencare/"><img src="assets/screenshots/main-view.png" alt="Opening screen of the HiddenCare app. The headline reads: HiddenCare compares two ways of choosing who gets screened for diabetes when a clinic cannot test everyone. Below it are four short notes on the data, the models, the simulator and the audits." width="860"></a>
 
----
+</div>
 
-## Executive Summary
+## The main finding
 
-Population screening triage algorithms frequently train on self-reported clinical history or electronic health record (EHR) billing codes. In public health, these administrative proxy outcomes conflate biological disease risk with historical healthcare access. When individuals face barriers to care (lack of insurance, poverty, rural isolation), unvisited sick patients are systematically misclassified as healthy non-cases during model training.
+With the same 939 tests, a model trained on diagnosis **or** a blood test (HbA1c) found **55 of 116** undiagnosed diabetes cases, and a model trained on diagnosis alone found **53**. The gain is small, and its survey-weighted 95% interval includes zero, but the choice of label did change who was tested: **61 people** in each queue were not in the other one.
 
-**HiddenCare** presents an empirical investigation into this proxy outcome bias using continuous biomonitoring microdata from the **CDC National Health and Nutrition Examination Survey (NHANES 2017 to 2023, N = 12,459 adults)**. We evaluate how retraining models on objective biomarker-augmented labels (venous HbA1c &ge; 6.5%) alters finite community screening queues, resolves disparities for underserved populations, and impacts health economics.
+## Why it matters
 
----
+Many screening models learn from past diagnoses. A person who is sick but rarely sees a doctor has no diagnosis, so the model learns to treat them as healthy. HiddenCare measures what happens when a lab result is added to the training label, using public health survey data from the CDC (**NHANES 2017 to 2023, N = 12,459 adults**).
 
-## Study Design & Temporal Protocol
+**Contents:** [Study design](#study-design) · [Results](#results-with-a-20-test-budget) · [The 61 people who change](#the-61-people-who-change) · [Insurance audit](#insurance-audit) · [Other models](#other-models) · [Economics](#health-economics) · [Poster](#research-poster) · [Run it](#run-it-yourself) · [Cite](#how-to-cite)
+
+## Study design
 
 ![Two logistic regression models, one trained on diagnosis labels and one on diagnosis or HbA1c, each pick 939 of 4,698 undiagnosed adults to test. The two queues share 878 people and differ by 61.](assets/diagrams/study-design.svg)
 
-* **Temporal Cohort Split:**
-  * **Development Cohort (Pre-Pandemic, 2017 to March 2020):** $N = 7,761$ adults. Used exclusively for feature standardization, missingness median imputation, and hyperparameter cross-validation.
-  * **Holdout Evaluation Cohort (Post-Pandemic, August 2021 to August 2023):** $N = 4,698$ adults who reported *no prior clinical diagnosis of diabetes*. Contains $N = 116$ latent diabetes cases identified via laboratory venous HbA1c (&ge; 6.5%).
-* **Non-Invasive Predictors ($X$):** Strictly restricted to 4 easily collected anthropometric predictors: Age, Gender (binary), Body Mass Index (BMI), and Waist Circumference.
-* **Leakage Assertions:** HbA1c, Poverty-Income Ratio (PIR), and Health Insurance are strictly forbidden from model inputs and reserved solely for outcome definition and health equity subgroup auditing.
-* **Model Formulations:**
-  * **Model A (Diagnosis-Based Proxy):** Trained on self-reported doctor diagnosis (`DIQ010 == 1`).
-  * **Model B (Biomarker-Augmented):** Trained on observed venous HbA1c (&ge; 6.5%) OR prior clinical diagnosis.
+| | |
+| :--- | :--- |
+| **Training data** | 7,761 adults, 2017 to March 2020. All scaling, imputation and tuning use only this group. |
+| **Test data** | 4,698 adults, August 2021 to August 2023, who reported no diabetes diagnosis. Lab results show 116 of them with HbA1c &ge; 6.5%. |
+| **Model A** | Logistic regression trained on self-reported doctor diagnosis (`DIQ010 == 1`). |
+| **Model B** | The same model trained on diagnosis **or** HbA1c &ge; 6.5%. |
+| **Inputs** | Age, gender, BMI and waist circumference. |
+| **Never used as inputs** | HbA1c, income ratio (PIR) and health insurance. They only define outcomes and subgroups. |
 
----
+## Results with a 20% test budget
 
-## Primary Screening Triage Benchmark (20% Capacity &bull; K = 939 Slots)
+Each model ranks the same 4,698 adults, and the top 939 are offered a test.
 
-Under a pre-specified community screening budget of 20% ($K = 939$ test slots allocated across $N = 4,698$ holdout adults):
+![The screening simulator set to a 20% budget. Random choice finds 23.2 of 116 cases, Model A finds 53 and Model B finds 55.](assets/screenshots/simulator.png)
 
-| Screening Model | Unweighted Cases Found | Unweighted Sensitivity | Survey-Weighted Sensitivity (95% CI) | Survey-Weighted PPV (95% CI) | Number Needed to Screen (NNS) |
+*The screening simulator. The slider changes the test budget from 5% to 50%, and the results update with it. 20% is the main setting of the study.*
+
+| Screening model | Cases found | Sensitivity | Survey-weighted sensitivity (95% CI) | Survey-weighted PPV (95% CI) | Tests per case (NNS) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Random Allocation** | 23.2 / 116 | 20.00% | 20.00% | 2.47% | 40.5 |
-| **Model A (Diagnosis-Based)** | 53 / 116 | 45.69% | 40.08% [28.9%, 51.2%] | 5.79% [3.6%, 8.0%] | 17.7 |
-| **Model B (Biomarker-Augmented)** | 55 / 116 | 47.41% | 42.47% [28.4%, 56.5%] | 6.02% [3.4%, 8.6%] | 17.1 |
-| **Net Difference (&Delta;)** | **+2 Cases** | **+1.72 pp** | **+2.38 pp** [paired CI: -1.77, +6.53] | **+0.22 pp** | **-0.6 Tests** |
+| **Random allocation** | 23.2 / 116 | 20.00% | 20.00% | 2.47% | 40.5 |
+| **Model A** (diagnosis) | 53 / 116 | 45.69% | 40.08% [28.9%, 51.2%] | 5.79% [3.6%, 8.0%] | 17.7 |
+| **Model B** (diagnosis or HbA1c) | 55 / 116 | 47.41% | 42.47% [28.4%, 56.5%] | 6.02% [3.4%, 8.6%] | 17.1 |
+| **Difference** | **+2 cases** | **+1.72 pp** | **+2.38 pp** [paired CI: -1.77, +6.53] | **+0.22 pp** | **-0.6 tests** |
 
-### Complex Survey Variance & Paired Sensitivity Proof
+<details>
+<summary><b>How the confidence intervals are computed</b></summary>
 
-* **Survey Linearization:** Standard errors estimated using CDC phlebotomy weights (`WTPH2YR`) and Taylor Series Linearization ($df = 15$) accounting for the multistage clustered survey sampling design (masked PSUs and strata).
-* **Paired Correlation Reduction:** Because both models score the identical $N = 116$ holdout cases (112 concordant cases, only 4 discordant), strong positive covariance ($	ext{Cov} > 0$) reduces the variance of the difference by over 65%:
-  $$	ext{Var}(\Delta) = 	ext{Var}(	ext{Sens}_B) + 	ext{Var}(	ext{Sens}_A) - 2\,	ext{Cov}(	ext{Sens}_A, 	ext{Sens}_B)$$
-  $$	ext{SE}_{	ext{independent}} = 5.23	ext{ pp} \quad\longrightarrow\quad 	ext{SE}_{	ext{paired}} = 1.95	ext{ pp}$$
-* **Paired 95% Confidence Interval:** $[ -1.77	ext{ pp}, +6.53	ext{ pp} ]$ ($df = 15$). Demonstrates that overlapping separate marginal CIs do not indicate lack of statistical pairing significance.
+<br>
 
----
+* **Survey design:** standard errors use the CDC phlebotomy weights (`WTPH2YR`) and Taylor Series Linearization ($df = 15$), which account for the clustered sampling of the survey (masked PSUs and strata).
+* **Paired comparison:** both models score the same 116 cases. They agree on 112 and differ on 4, so their errors move together. This strong positive covariance reduces the variance of the difference by over 65%:
 
-## The 61-Person Decision Boundary Swap
+```math
+\text{Var}(\Delta) = \text{Var}(\text{Sens}_B) + \text{Var}(\text{Sens}_A) - 2\,\text{Cov}(\text{Sens}_A, \text{Sens}_B)
+```
 
-Holding testing capacity fixed at exactly 20% ($K = 939$ slots), the two algorithms agree on **878 shared individuals** ($93.5\%$ concordance). All divergence occurs in a **61-person boundary swap** (122 marginal individuals at the triage threshold):
+```math
+\text{SE}_{\text{independent}} = 5.23\text{ pp} \quad\longrightarrow\quad \text{SE}_{\text{paired}} = 1.95\text{ pp}
+```
 
-| Triage Queue Subgroup | Queue Size | Potential Cases Found | Positivity Rate (Yield) | Clinical Policy Interpretation |
-| :--- | :--- | :--- | :--- | :--- |
-| **Shared Concordant Selection** | 878 | 52 | 5.92% (52 / 878) | High-risk concordant prioritization across both models. |
-| **Model A Exclusive Selection** | 61 | 1 | 1.64% (1 / 61) | Deprioritized when training includes objective biomonitoring. |
-| **Model B Exclusive Selection** | 61 | 3 | **4.92% (3 / 61)** | **Newly prioritized into screening queue (3.0&times; precision dividend).** |
-| **Shared Non-Selected** | 3,698 | 60 | 1.62% (60 / 3,698) | Concordant low-risk ranking. |
+* **Paired 95% interval:** -1.77 pp to +6.53 pp ($df = 15$). It includes zero.
 
----
+</details>
 
-## Health Equity Subgroup Audit
+## The 61 people who change
 
-Evaluating screening detection across insurance status at 20% capacity ($K = 939$ slots):
+The two models agree on **878 of 939 people** (93.5%). The rest of each queue is 61 people that the other model leaves out.
 
-| Health Insurance Subgroup | Total Cohort | Holdout True Cases | Model A Detection (Sens) | Model B Detection (Sens) | Net Detection Shift |
+| Group | People | Cases found | Share with HbA1c &ge; 6.5% |
+| :--- | :--- | :--- | :--- |
+| **Chosen by both models** | 878 | 52 | 5.92% |
+| **Chosen only by Model A** | 61 | 1 | 1.64% |
+| **Chosen only by Model B** | 61 | 3 | **4.92%** (3.0&times; Model A only) |
+| **Chosen by neither** | 3,698 | 60 | 1.62% |
+
+![The margin inspector in the app, showing the three cases that only Model B selects, with their age, body measures, insurance, rank under each model and HbA1c.](assets/screenshots/margin-inspector.png)
+
+*The margin inspector. It lists the people who enter or leave the queue and their rank under each model. These are public NHANES survey records with no names.*
+
+## Insurance audit
+
+Both models find a much smaller share of the cases among uninsured adults than among insured adults.
+
+![Bar chart of sensitivity at a 20% budget. Uninsured adults: 15.4% for Model A and 23.1% for Model B. Insured adults: 50.0% for Model A and 51.0% for Model B.](assets/screenshots/insurance-audit.png)
+
+| Group | Adults | Cases | Model A found | Model B found | Change |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Insured Adults** | 4,268 | 102 | 51 / 102 (50.0%) | 52 / 102 (51.0%) | +1 Case (+1.0 pp) |
-| **Uninsured Adults** | 422 | 13 | 2 / 13 (15.4%) | 3 / 13 (23.1%) | +1 Case (+7.7 pp) |
-| **Unrecorded Coverage** | 8 | 1 | 0 / 1 (0.0%) | 0 / 1 (0.0%) | 0 Cases (0.0 pp) |
-| **Total Cohort** | 4,698 | 116 | 53 / 116 (45.7%) | 55 / 116 (47.4%) | +2 Cases (+1.72 pp) |
+| **Insured** | 4,268 | 102 | 51 (50.0%) | 52 (51.0%) | +1 case (+1.0 pp) |
+| **Uninsured** | 422 | 13 | 2 (15.4%) | 3 (23.1%) | +1 case (+7.7 pp) |
+| **Not recorded** | 8 | 1 | 0 (0.0%) | 0 (0.0%) | 0 cases (0.0 pp) |
+| **Total** | 4,698 | 116 | 53 (45.7%) | 55 (47.4%) | +2 cases (+1.72 pp) |
 
-*Small denominator disclosure:* The uninsured holdout cohort contains 13 potential cases ($102 + 13 + 1 = 116$). While directionally consistent with hypothesis (+1 case, 15.4% to 23.1%), small sample counts require cautious interpretation without claiming complete elimination of systemic disparity.
+> **Small numbers:** the uninsured group has only 13 cases, so one extra case moves the rate a lot. This result does not show that the gap is solved.
 
----
+## Other models
 
-## Multi-Architecture Sensitivity & Guideline Defense
+The same test with two tree-based models, at the same 20% budget:
 
-Triage queue shifts re-evaluated across alternative tree architectures under identical 20% capacity:
-
-| Model Architecture | Model A Detection | Model B Detection | Net Case Shift (&Delta;) | Boundary Swaps |
+| Model type | Model A found | Model B found | Change | People swapped |
 | :--- | :--- | :--- | :--- | :--- |
-| **Logistic Regression (Primary)** | 53 / 116 (45.7%) | 55 / 116 (47.4%) | **+2 Cases** | 61 Swaps |
-| **Random Forest** | 60 / 116 (51.7%) | 61 / 116 (52.6%) | **+1 Case** | 77 Swaps |
-| **HistGradientBoosting** | 59 / 116 (50.9%) | 59 / 116 (50.9%) | **0 Net Gain** | 132 Swaps |
+| **Logistic regression (primary)** | 53 / 116 (45.7%) | 55 / 116 (47.4%) | **+2 cases** | 61 |
+| **Random forest** | 60 / 116 (51.7%) | 61 / 116 (52.6%) | **+1 case** | 77 |
+| **HistGradientBoosting** | 59 / 116 (50.9%) | 59 / 116 (50.9%) | **0** | 132 |
 
-**Clinical Guideline Defense:** While non-linear tree models achieve higher unweighted baseline yield (+6 to +7 cases), linear logistic regression remains the primary reference standard for clinical transparency, monotonic risk scoring, and compliance with the American Diabetes Association (ADA) Prediabetes Risk Test paradigm.
+The tree models find more cases overall (+6 to +7), but logistic regression stays the primary model because its risk score is easy to read and check, and it follows the approach of the American Diabetes Association (ADA) Prediabetes Risk Test.
 
----
+## Health economics
 
-## Health Economics & Decision Curve Analysis (DCA)
+* **Net Monetary Benefit (NMB):** with a test cost of \$25 and a value of \$8,500 for each avoided complication, Model B delivers a net surplus of **+\$25,500 per 10,000 screened individuals** compared to Model A.
+* **Decision Curve Analysis (DCA):** Model B achieves positive net clinical benefit across decision thresholds from 0.02 to 0.15, above both the test everyone and test no one baselines.
 
-* **Net Monetary Benefit (NMB):** At standard Point-of-Care HbA1c test costs ($C = \$25$) and present value of complication avoidance ($B = \$8,500$), biomarker-augmented triage delivers a net economic surplus of **+\$25,500 per 10,000 screened individuals** compared to diagnosis-only triage.
-* **Decision Curve Analysis:** Model B achieves positive net clinical benefit across all decision thresholds from $p_t = 0.02$ to $0.15$, dominating both universal screening and treat-none baselines.
+## Research poster
 
----
+The full study on one 36 &times; 24 inch page: [PDF](reports/poster.pdf) · [PNG](reports/poster.png) · [HTML](reports/poster.html)
 
-## Print-Ready Vector Research Poster ($36 	imes 24$ in)
+More detail: [research brief](reports/brief.md) · [protocol](reports/protocol.md) · [data sources](reports/sources.md) · [result tables](outputs/tables)
 
-The repository includes a publication-grade, single-page vector research poster:
-* **Physical Dimensions:** $36.0 	imes 24.0$ inches ($2592.0 	imes 1728.0$ pt, 954 KB vector PDF).
-* **High-Resolution Retina Image:** $6912 	imes 4608$ px PNG (2.69 MB).
-* **Statistical Graphics:** Features an authentic SciencePlots two-panel figure combining boundary queue allocation with a paired complex survey Forest Plot ($0	ext{ pp}$ Null Reference Line).
-* **Automated Layout Audit:** 0 overflow issues across all bounding boxes, verified via headless Playwright rendering.
-* **Files:** `reports/poster.pdf`, `reports/poster.png`, `reports/poster.html`.
+## Run it yourself
 
----
+You need Python 3.10 or higher.
 
-## How to Cite (APA 7th Edition)
+```bash
+pip install -r requirements.txt
+python app.py
+```
 
-### APA 7th Format
+Then open `http://localhost:3000`. To run the tests:
+
+```bash
+python -m pytest -v tests/
+```
+
+## How to cite
 
 ```text
 Nguyen, C. T. A. (2026). When training labels change who gets screened: Temporal evaluation of diagnosis-based versus biomarker-augmented labels in NHANES [Research Poster & Interactive Lab]. University of Wisconsin, Madison. https://aansensei.dev/hiddencare/
 ```
 
-### BibTeX Entry
+<details>
+<summary><b>BibTeX</b></summary>
 
 ```bibtex
 @misc{nguyen2026hiddencare,
@@ -154,37 +173,16 @@ Nguyen, C. T. A. (2026). When training labels change who gets screened: Temporal
 }
 ```
 
----
+</details>
 
-## Setup & Local Execution
+## Author
 
-### 1. Requirements
+**Cao Thien An Nguyen** (Cao Thiên Ân Nguyễn &bull; aansensei)  
+University of Wisconsin, Madison (B.S. Economics & Data Science)  
+Population Health Sciences & Algorithmic Epidemiology
 
-Python 3.10 or higher. Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Run Test Suite
-
-Run the verified test suite (13 unit tests covering Pandera contracts, exclusion logic, paired survey variance, and leakage checks):
-
-```bash
-python -m pytest -v tests/
-```
-
-### 3. Launch Interactive Research Lab
-
-```bash
-python app.py
-```
-
-Navigate to `http://localhost:7860` to access the interactive screening capacity simulator (5% to 50%), the 61-person margin inspector, and the complete academic dossier tab.
-
----
-
-## License & Data Provenance
+## License and data
 
 * **License:** MIT License. Open academic and policy research.
-* **Data Provenance:** National Center for Health Statistics (NCHS), Centers for Disease Control and Prevention (CDC). Continuous NHANES 2017 to 2023. This independent academic analysis is neither endorsed nor certified by the CDC or NCHS.
+* **Data:** National Center for Health Statistics (NCHS), Centers for Disease Control and Prevention (CDC). Continuous NHANES 2017 to 2023. This independent academic analysis is neither endorsed nor certified by the CDC or NCHS.
+* **Use:** this is a research study. It is not a diagnosis tool.
