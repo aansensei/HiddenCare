@@ -1983,6 +1983,11 @@ table, tr, td, th,
   transition: all 0.15s ease;
 }
 
+/* The label and icon take the button color instead of the page text color. */
+.hc-cta-btn * {
+  color: inherit !important;
+}
+
 .hc-cta-btn--primary {
   background: var(--accent) !important;
   color: #ffffff !important;
@@ -2267,6 +2272,10 @@ table, tr, td, th,
   .table-wrap table {
     min-width: 650px !important;
     width: max-content !important;
+  }
+  /* The codebook has fixed column widths, so the table scrolls sideways at that total width. */
+  #hc-codebook table {
+    width: 1190px !important;
   }
   #hc-back-to-top {
     bottom: 20px !important;

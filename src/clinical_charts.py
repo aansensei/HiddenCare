@@ -378,7 +378,7 @@ def build_decision_curve_plot() -> go.Figure:
 
     fig.update_layout(**CLINICAL_PLOTLY_LAYOUT)
     fig.update_layout(
-        title=dict(text="Decision Curve Analysis<br><sup>Net Monetary Benefit vs Risk Threshold</sup>", x=0.02, y=0.96),
+        title=dict(text="Decision Curve Analysis<br><sup>Net Benefit vs Risk Threshold</sup>", x=0.02, y=0.96),
         xaxis_title="Risk Threshold Probability pt (%)",
         yaxis_title="Net Benefit (Standardized Units)",
         yaxis_range=[-0.005, 0.025],

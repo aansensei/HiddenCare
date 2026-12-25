@@ -874,6 +874,8 @@ with gr.Blocks(**blocks_kwargs) as demo:
                     datatype=["str", "str", "str", "str", "str", "str", "str"],
                     interactive=False,
                     wrap=True,
+                    column_widths=["135px", "140px", "100px", "115px", "110px", "165px", "425px"],
+                    elem_id="hc-codebook",
                 )
 
     # Site-wide Institutional Editorial Footer
